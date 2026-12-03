@@ -121,7 +121,92 @@ agenda = function () {
   return h.replace(/(<h2>📚 Estudo do dia<\/h2>)[\s\S]*?(?=<h3 style="margin:8px 0 0">Revisões do método espiral|<p class="sm">Sem revisões neste dia)/, function (m, a) { return a + sp })
 };
 
+window.PLANO_CURSINHO = plano;
+
+/* ===================== ORGANIZAÇÃO: um cronograma só (o do cursinho) ===================== */
+
+/* 1) Marcar um tópico do cursinho também agenda as revisões (1, 7, 30 e 90 dias) */
+var _cwT = window.cwTog;
+window.cwTog = function (k) {
+  _cwT(k);
+  try {
+    var p = k.split("|"), fi = +p[1], t = topics(+p[0], fi)[+p[2]];
+    if (!t) return;
+    var nm = CF[fi] + ": " + t, on = !!S.cw[k], i;
+    S.rw = S.rw || {};
+    if (on && !S.rw[k]) { S.r.push({ t: nm, d: K(new Date()), k: {} }); S.rw[k] = 1; sv(); R() }
+    else if (!on && S.rw[k]) {
+      i = S.r.findIndex(function (r) { return r.t == nm && !Object.keys(r.k || {}).length });
+      if (i >= 0) S.r.splice(i, 1);
+      delete S.rw[k]; sv(); R()
+    }
+  } catch (e) { }
+};
+
+/* 2) Card "Meu estudo de hoje": só os blocos do cursinho; aulas extras ficam em card separado */
+SB = function () {
+  carry();
+  var d = new Date(), k = K(d), c = S.c[k] || {}, h = "", n = 0, tot = 0, np = 0, w = wkOf(d), ex = "", st = null;
+  S.cf.forEach(function (x, i) {
+    if (x.done || x.due > k) return; np++;
+    h += '<div class="t" style="--c:#620607"><span style="flex:1">↩️ ' + x.txt + '<br><span class="sm">de ' + DN[new Date(x.from + "T12:00").getDay()] + ' ' + x.from.slice(8) + '/' + x.from.slice(5, 7) + '</span></span><button class="b" onclick="cdone(' + i + ')">✅</button><button class="b" onclick="cpost(' + i + ')">➡️</button></div>'
+  });
+  stu(d).forEach(function (b) {
+    var on = c[b[0]], sk = S.sk[k + b[0]]; tot++; if (on) n++;
+    h += '<div class="t ' + (on ? "d" : "") + '" style="--c:#475B35"><span style="flex:1">' + b[0] + ' · ' + b[1] + (sk ? ' <span class="sm">(passou para amanhã)</span>' : '') + '</span>' + (sk ? "" : '<button class="b" onclick="tg(\'' + k + '\',\'' + b[0] + '\')">' + (on ? "↩️" : "✅") + '</button>') + (on || sk ? "" : '<button class="b" onclick="bpost(\'' + b[0] + '\')">➡️</button>') + '</div>'
+  });
+  if (!tot && !np) h = '<p class="sm">Hoje não tem blocos de estudo. Aproveite o descanso 😌</p>';
+  S.cr.forEach(function (x, i) {
+    if (x.d == k || (x.d < k && !x.done)) ex += '<div class="t ' + (x.done ? "d" : "") + '" style="--c:#475B35" onclick="crTog(' + i + ')"><span class="ck">' + (x.done ? "✓" : "") + '</span><span style="flex:1"><span class="pill">' + qe(x.m) + '</span> ' + qe(x.t) + '</span></div>'
+  });
+  if (inRange(w)) {
+    var a = 0, z = 0; CF.forEach(function (_, fi) { topics(w, fi).forEach(function (_, i) { z++; if (S.cw[w + "|" + fi + "|" + i]) a++ }) });
+    st = [a, z]
+  }
+  return '<div class="card"><h2>📚 Meu estudo de hoje <span class="pill" style="background:' + (np ? "#620607" : "#475B35") + ';color:#fff">' + (np ? np + " atrasado(s) · " : "") + n + '/' + tot + '</span></h2>' + h +
+    '<p class="sm">Os blocos vêm do cronograma do cursinho. ✅ estudei (marca os tópicos e agenda as revisões) · ➡️ passar para amanhã · ↩️ atrasado de outro dia.</p></div>' +
+    (ex ? '<div class="card"><h2>➕ Aulas extras de hoje</h2>' + ex + '</div>' : '') +
+    (st ? '<div class="card"><h2>📅 Semana ' + w + ' do cursinho <span class="pill">' + st[0] + '/' + st[1] + '</span></h2><div class="bw"><div class="bar" style="--c:#475B35;width:' + Math.round(st[0] / st[1] * 100) + '%"></div></div><button class="b" onclick="cwHoje()">Abrir tópicos da semana</button></div>' : '')
+};
+
+/* 3) Limpeza visual: some o que era da rotina antiga e repetia o cursinho */
+function cardH(c) { var e = c.querySelector("h2"); return e ? e.textContent : "" }
+function swap(a, b) {
+  var tw = document.createTreeWalker($("#app"), NodeFilter.SHOW_TEXT), n, L = [];
+  while ((n = tw.nextNode())) if (n.nodeValue.indexOf(a) >= 0) L.push(n);
+  L.forEach(function (x) { x.nodeValue = x.nodeValue.split(a).join(b) })
+}
+function limpar() {
+  var app = $("#app"); if (!app) return;
+  var kids = [].slice.call(app.children), cut = false;
+  if (tab == "hoje") {
+    kids.forEach(function (c) { if (/Por onde começar/.test(cardH(c))) c.remove() });
+    kids.forEach(function (c) {
+      if (/Checklist de hoje/.test(cardH(c))) [].slice.call(c.querySelectorAll(".t")).forEach(function (r) {
+        if (/^\s*(07:00|13:30|19:00)\s*📚/.test(r.textContent.replace(/\s+/g, " "))) r.remove()
+      })
+    });
+    swap("em Conteúdo volta aqui", "em Cursinho (ou no bloco de hoje) volta aqui")
+  }
+  if (tab == "materias") kids.forEach(function (c) {
+    if (/Conteúdos para marcar/.test(c.textContent) && c.tagName == "H2") cut = true;
+    if (cut || /Onde focar|Prioridades de estudo/.test(cardH(c))) c.remove()
+  });
+  if (tab == "estudos") {
+    kids.forEach(function (c) { if (/Calendário do ano/.test(cardH(c))) c.remove() });
+    swap("em Conteúdo", "na aba Cursinho (ou no bloco de hoje)")
+  }
+  if (tab == "cursinho") {
+    kids.forEach(function (c) { if (/Colar a semana do cursinho/.test(cardH(c))) c.remove() });
+    swap("Adicione abaixo o que o cursinho passou.", "Use abaixo só para aulas extras, fora do cronograma.");
+    swap("Seu cronograma de verdade: marque o que estudou e as questões aparecem", "O cronograma do cursinho é o único: marque o que estudou e as revisões e questões aparecem")
+  }
+}
+
+/* 4) Aba Conteúdo (programa antigo) sai do menu; os dados ficam guardados e dá para reativar em Ajustes */
+if (!S.org1) { S.org1 = 1; if (S.hid.indexOf("conteudo") < 0) window.tHide("conteudo"); sv() }
+
 var _RA = R;
-R = function () { syncB(); _RA() };
+R = function () { syncB(); _RA(); limpar() };
 R();
 })();
