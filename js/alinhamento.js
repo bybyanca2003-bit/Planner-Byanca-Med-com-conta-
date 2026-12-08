@@ -122,6 +122,7 @@ agenda = function () {
 };
 
 window.PLANO_CURSINHO = plano;
+window.CURSINHO_API = { wkOf: wkOf, inRange: inRange, topics: topics, plano: plano, texto: texto, GR: GR, SL: SL };
 
 /* ===================== ORGANIZAÇÃO: um cronograma só (o do cursinho) ===================== */
 
@@ -144,13 +145,25 @@ window.cwTog = function (k) {
 };
 
 /* 2) Card "Meu estudo de hoje": só os blocos do cursinho; aulas extras ficam em card separado */
+var ATR_ALL = false;
+window.atrAll = function () { ATR_ALL = !ATR_ALL; R() };
+window.atrLimpar = function () {
+  var lim = new Date(); lim.setDate(lim.getDate() - 7); lim = K(lim);
+  var n = S.cf.filter(function (x) { return !x.done && x.from < lim }).length;
+  if (!n || !confirm("Descartar " + n + " item(ns) de estudo atrasados há mais de 7 dias? Eles saem da lista.")) return;
+  S.cf.forEach(function (x) { if (!x.done && x.from < lim) x.done = true }); sv(); R()
+};
 SB = function () {
   carry();
   var d = new Date(), k = K(d), c = S.c[k] || {}, h = "", n = 0, tot = 0, np = 0, w = wkOf(d), ex = "", st = null;
-  S.cf.forEach(function (x, i) {
-    if (x.done || x.due > k) return; np++;
+  var atr = [];
+  S.cf.forEach(function (x, i) { if (!x.done && x.due <= k) atr.push([x, i]) });
+  np = atr.length;
+  (ATR_ALL ? atr : atr.slice(-4)).forEach(function (p) {
+    var x = p[0], i = p[1];
     h += '<div class="t" style="--c:#620607"><span style="flex:1">↩️ ' + x.txt + '<br><span class="sm">de ' + DN[new Date(x.from + "T12:00").getDay()] + ' ' + x.from.slice(8) + '/' + x.from.slice(5, 7) + '</span></span><button class="b" onclick="cdone(' + i + ')">✅</button><button class="b" onclick="cpost(' + i + ')">➡️</button></div>'
   });
+  if (np > 4) h += '<div class="row" style="margin:4px 0"><button class="b" onclick="atrAll()">' + (ATR_ALL ? "Mostrar menos" : "Ver todos os " + np + " atrasados") + '</button><button class="b" onclick="atrLimpar()">🧹 Descartar com mais de 7 dias</button></div>';
   stu(d).forEach(function (b) {
     var on = c[b[0]], sk = S.sk[k + b[0]]; tot++; if (on) n++;
     h += '<div class="t ' + (on ? "d" : "") + '" style="--c:#475B35"><span style="flex:1">' + b[0] + ' · ' + b[1] + (sk ? ' <span class="sm">(passou para amanhã)</span>' : '') + '</span>' + (sk ? "" : '<button class="b" onclick="tg(\'' + k + '\',\'' + b[0] + '\')">' + (on ? "↩️" : "✅") + '</button>') + (on || sk ? "" : '<button class="b" onclick="bpost(\'' + b[0] + '\')">➡️</button>') + '</div>'

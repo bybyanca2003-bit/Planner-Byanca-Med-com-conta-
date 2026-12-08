@@ -234,7 +234,7 @@ applyOrd();
 var VIEWS = { cursinho: cursinho, cantinho: cantinho, cartas: cartas, pendencias: pendencias, ajustes: ajustes };
 var _R4 = R;
 R = function () {
-  migrate(); var t0 = tab;
+  var t0 = tab;
   if (VIEWS[t0]) {
     tab = "hoje"; _R4(); tab = t0; $("#app").innerHTML = VIEWS[t0]();
     [].forEach.call(document.querySelectorAll("#nav button"), function (b) { b.classList.toggle("on", (b.getAttribute("onclick") || "").indexOf("'" + t0 + "'") > 0) });
@@ -270,44 +270,6 @@ var _pf = pf; pf = function (a, b) { _pf(a, b); tsave() };
 setInterval(tk, 500);
 ["visibilitychange", "focus", "pageshow"].forEach(function (ev) { addEventListener(ev, tk); document.addEventListener(ev, tk) });
 try { var sv0 = JSON.parse(localStorage.getItem(TK) || "null"); if (sv0 && sv0.end) { tm.mode = sv0.mode; tm.end = sv0.end; tm.on = 1; if (sv0.sf) S.sf = sv0.sf; tk() } } catch (e) { }
-
-/* ---------- 9. "Meu estudo de hoje" = cronograma do cursinho (substitui o plano antigo) ---------- */
-function migrate() { if (S.cf && S.cf.length) { S.cfOld = (S.cfOld || []).concat(S.cf); S.cf = []; sv() } }
-carry = function () { };
-S.cwa = S.cwa || {};
-function gTop(w, f, di) { var tp = cwTp(w, f), n = tp.length, o = []; tp.forEach(function (t, i) { if (Math.floor((i + 0.5) * 6 / n) == di) o.push(i) }); return o }
-function gDate(w, di) { var d = new Date(window.CRON_START + "T12:00"); d.setDate(d.getDate() + 7 * (w - 1) + 1 + di); return K(d) }
-function gAt(g) { var p = g.split("|"); return S.cwa[g] || gDate(+p[0], +p[2]) }
-function gDone(g) { var p = g.split("|"); return gTop(+p[0], +p[1], +p[2]).every(function (i) { return S.cw[p[0] + "|" + p[1] + "|" + i] }) }
-function gRow(g, od) {
-  var p = g.split("|"), tp = cwTp(+p[0], +p[1]), on = gDone(g), tx = gTop(+p[0], +p[1], +p[2]).map(function (i) { return X(tp[i]) }).join("; ");
-  return '<div class="t ' + (on ? "d" : "") + '" style="--c:' + (od ? "#620607" : "#475B35") + '"><span style="flex:1">' + (od ? "↩️ " : "📚 ") + '<b>' + CF[+p[1]] + '</b>: ' + tx + (od ? '<br><span class="sm">de ' + dt(gAt(g)).slice(0, 5) + ' · semana ' + p[0] + '</span>' : '') + '</span><button class="b" onclick="cgDone(\'' + g + '\')">' + (on ? "↩️" : "✅") + '</button>' + (on ? "" : '<button class="b" onclick="cgPost(\'' + g + '\')">➡️</button>') + '</div>'
-}
-function gList() {
-  var t = K(new Date()), cur = Math.min(CR.length, wkOf(new Date())), hoje = [], atr = [], w, f, di, g;
-  for (w = 1; w <= cur; w++) for (f = 0; f < CF.length; f++) for (di = 0; di < 6; di++) {
-    if (!gTop(w, f, di).length) continue; g = w + "|" + f + "|" + di; var a = gAt(g);
-    if (a == t) hoje.push(g); else if (a < t && !gDone(g)) atr.push(g)
-  }
-  return [hoje, atr]
-}
-SB = function () {
-  migrate(); var w = wkOf(new Date()), r = gList(), hoje = r[0], atr = r[1], n = hoje.filter(gDone).length;
-  if (w < 1 || w > CR.length) return '<div class="card"><h2>📚 Meu estudo de hoje</h2><p class="sm">Fora do período do cronograma do cursinho (29/11/2026 a 26/09/2027).</p></div>';
-  return '<div class="card"><h2>📚 Meu estudo de hoje <span class="pill">' + (atr.length ? atr.length + ' atrasado(s) · ' : '') + n + '/' + hoje.length + '</span></h2>' +
-    (hoje.map(function (g) { return gRow(g, 0) }).join("") || '<p class="sm">Hoje não tem blocos do cronograma (domingo é dia de revisar o que ficou).</p>') +
-    (atr.length ? '<details><summary>↩️ Atrasados (' + atr.length + ')</summary>' + atr.slice(0, 40).map(function (g) { return gRow(g, 1) }).join("") + (atr.length > 40 ? '<p class="sm">e mais ' + (atr.length - 40) + ' na aba Cursinho</p>' : '') + '</details>' : '') +
-    '<button class="b" onclick="cwHoje()">Abrir cronograma da semana ' + w + '</button></div>'
-};
-Object.assign(window, {
-  cgDone: function (g) {
-    var p = g.split("|"), on = !gDone(g);
-    gTop(+p[0], +p[1], +p[2]).forEach(function (i) { var k = p[0] + "|" + p[1] + "|" + i; S.cw[k] = on; if (on) gen(cwTx(k)) });
-    if (on) burst(); sv(); R()
-  },
-  cgPost: function (g) { var d = new Date(gAt(g) + "T12:00"); d.setDate(d.getDate() + 1); var t = new Date(); t.setDate(t.getDate() + 1); var n = K(d); S.cwa[g] = n < K(t) ? K(t) : n; sv(); R() }
-});
-migrate();
 
 R();
 })();
