@@ -145,10 +145,11 @@ var _t=tasks;tasks=function(d){var L=_t(d),w=d.getDay();if(w>0&&w<6)L.forEach(fu
 var SY={"Matemática":["Conjuntos e funções","Função afim e quadrática","Exponencial e logaritmo","Trigonometria","PA e PG","Análise combinatória","Probabilidade","Geometria plana","Geometria espacial","Geometria analítica","Matrizes e sistemas","Estatística"],"Física":["Cinemática","Leis de Newton","Trabalho e energia","Impulso e quantidade de movimento","Gravitação","Hidrostática","Termologia","Óptica","Ondas e acústica","Eletrostática","Circuitos elétricos","Eletromagnetismo"],"Química":["Atomística e tabela periódica","Ligações e geometria","Funções inorgânicas","Estequiometria","Soluções","Termoquímica","Cinética","Equilíbrio e pH","Eletroquímica","Funções orgânicas","Isomeria","Reações orgânicas"],"Biologia":["Citologia","Bioquímica","Metabolismo energético","Divisão celular","Genética","Biotecnologia","Evolução","Ecologia","Fisiologia humana","Embriologia e histologia","Botânica","Zoologia e microbiologia"]};
 var MES2=["Jan · Mat: funções e exponencial | Fís: cinemática e Newton | Quí: atomística e ligações | Bio: citologia e bioquímica","Fev · Mat: trigonometria e PA/PG | Fís: energia e impulso | Quí: inorgânica e estequiometria | Bio: metabolismo e divisão celular","Mar · Mat: combinatória e probabilidade | Fís: gravitação e hidrostática | Quí: soluções e termoquímica | Bio: genética","Abr · Mat: geometria plana e espacial | Fís: termologia e óptica | Quí: cinética e equilíbrio | Bio: biotecnologia e evolução","Mai · Mat: analítica e matrizes | Fís: ondas | Quí: pH e eletroquímica | Bio: ecologia","Jun · Revisão do 1º semestre + 2 simulados completos + caderno de erros","Jul · Fís: eletrostática e circuitos | Quí: orgânica (funções e isomeria) | Mat: estatística | Bio: fisiologia humana","Ago · Fís: eletromagnetismo | Quí: reações orgânicas | Mat: revisão de álgebra | Bio: embriologia e histologia","Set · Questões Fuvest por matéria (foco em exatas) + redação semanal | Bio: botânica e zoologia","Out · Simulados completos semanais + análise dos erros + Anki intensivo","Nov · Revisão final, sono, treino leve e prova","Dez · Diagnóstico, metas e organização do ano"];
 function ts(k){S.t=S.t||{};S.t[k]=!S.t[k];sv();R()}
-function materias(){var f="",s="";S.t=S.t||{};
+function materias(){var h="",f="",s="";S.t=S.t||{};
+for(var w=1;w<6;w++)h+='<div class="mes"><b>'+DN[w]+'</b><br>07:00 → '+B[w][0]+'<br>13:30 → '+B[w][1]+'<br>19:00 → '+B[w][2]+'</div>';
 PCL().forEach(function(a){f+='<div class="sm">'+a[0]+' · '+a[1]+'% do tempo'+(a[0]=="Biologia"?" · memorização ativa":"")+'</div><div class="bw"><div class="bar" style="--c:'+a[2]+';width:'+a[1]*3+'%"></div></div>'});
 for(var m in SY){var n=SY[m].filter(function(_,i){return S.t[m+i]}).length;s+='<div class="card"><h2>'+m+' <span class="pill">'+n+'/'+SY[m].length+'</span></h2>';SY[m].forEach(function(t,i){var on=S.t[m+i];s+='<div class="t '+(on?"d":"")+'" style="--c:#475B35" onclick="ts(\''+m+i+'\')"><span class="ck">'+(on?"✓":"")+'</span><span>'+t+'</span></div>'});s+='</div>'}
-return HR("🧪📐","Matérias","Acompanhe seus conteúdos")+'<div class="card"><h2>🎯 Onde focar</h2>'+f+'</div><div class="card"><h2>📐 Como vencer as exatas</h2><p class="sm" style="line-height:1.7">1. Teoria curta (30%) e questões (70%)<br>2. Refaça toda questão errada sem olhar a resolução<br>3. Caderno de fórmulas com o significado de cada letra<br>4. Comece pelo fácil, suba o nível aos poucos<br>5. Cronometre: 3 min por questão</p></div><div class="card"><h2>🧠 Como decorar Biologia</h2><p class="sm" style="line-height:1.7">1. Recuperação ativa: feche o livro e explique em voz alta<br>2. Desenhe esquemas e mapas mentais<br>3. Mnemônicos (ex: PMAT na mitose)<br>4. Questões de Biologia todo dia<br>5. Revise em 1, 7, 30 e 90 dias</p></div><h2 style="margin:16px 4px 0">📋 Conteúdos para marcar</h2>'+s}
+return HR("🧪📐","Matérias","Cada horário com sua matéria")+'<div class="card"><h2>🕐 Grade semanal</h2>'+h+'<p class="sm">Sáb: questões + redação · Dom: simulado e planejamento.</p></div><div class="card"><h2>🎯 Onde focar</h2>'+f+'</div><div class="card"><h2>📐 Como vencer as exatas</h2><p class="sm" style="line-height:1.7">1. Teoria curta (30%) e questões (70%)<br>2. Refaça toda questão errada sem olhar a resolução<br>3. Caderno de fórmulas com o significado de cada letra<br>4. Comece pelo fácil, suba o nível aos poucos<br>5. Cronometre: 3 min por questão</p></div><div class="card"><h2>🧠 Como decorar Biologia</h2><p class="sm" style="line-height:1.7">1. Recuperação ativa: feche o livro e explique em voz alta<br>2. Desenhe esquemas e mapas mentais<br>3. Mnemônicos (ex: PMAT na mitose)<br>4. Questões de Biologia todo dia<br>5. Revise em 1, 7, 30 e 90 dias</p></div><h2 style="margin:16px 4px 0">📋 Conteúdos para marcar</h2>'+s}
 var cm=0,cd=K(new Date());
 function sd(k){cd=k;R()}function mc(n){cm+=n;R()}function dx(j){S.x[cd].splice(j,1);sv();R()}
 function ad(){var v=$("#at").value.trim();if(!v)return;S.x[cd]=S.x[cd]||[];S.x[cd].push({id:"x"+Date.now(),t:"📌 "+v,h:$("#ah").value||""});sv();R()}
@@ -349,6 +350,14 @@ var _cDt=conteudo;conteudo=function(){return _cDt().replace(/(<div class="t d"[^
 S.sd=S.sd||K(new Date());
 var SUBK=[["Matemática","Matemática"],["Física","Física"],["Química","Química"],["Biologia","Biologia"],["Portugu","Português e interpretação"],["Hist","História"],["Geog","Geografia"],["Reda","Redação"],["Liter","Literatura"],["Ingl","Inglês"],["Filos","Filosofia"],["Socio","Sociologia"],["Atual","Artes e atualidades"],["Arte","Artes e atualidades"]];
 function pend(sb){var o=[];S.t=S.t||{};if(!D[sb])return o;D[sb].forEach(function(f,fi){f[1].split("|").forEach(function(x,i){if(!S.t["c"+sb+fi+"_"+i])o.push(x)})});return o}
+function GRADE(){var ptr={},cache={},h="",w=new Date().getDay(),wk=Math.floor((new Date(K(new Date())+"T12:00")-new Date(S.sd+"T12:00"))/604800000)+1,mo=MES2[new Date().getMonth()];
+[1,2,3,4,5,6,0].forEach(function(x){var T=(x>0&&x<6)?["07:00","13:30","19:00"]:x==6?["08:30","13:30","17:30"]:["10:00","15:30","19:00"],l="";
+B[x].forEach(function(b,i){var subs=[],tp="";SUBK.forEach(function(a){if(b.indexOf(a[0])>=0&&subs.indexOf(a[1])<0)subs.push(a[1])});
+subs.forEach(function(sb){cache[sb]=cache[sb]||pend(sb);var p=ptr[sb]||0;cache[sb].slice(p,p+3).forEach(function(z){tp+='<span class="pill">'+PL[z[0]]+' '+z.slice(1)+'</span> '});ptr[sb]=p+3});
+l+='<div style="margin:6px 0"><b>'+T[i]+'</b> · '+b+'<br>'+(tp||'<span class="sm">'+(/Descanso|Simulado|Corre|Revis/.test(b)?"":"Sem tópicos pendentes")+'</span>')+'</div>'});
+h+='<div class="mes '+(x==w?"on":"")+'"><b>'+DN[x]+(x==w?" · hoje":"")+'</b>'+l+'</div>'});
+return '<div class="card"><h2>🕐 Grade semanal</h2><p class="sm">📍 <b>'+(wk<1?'Começa na segunda '+S.sd.slice(8)+'/'+S.sd.slice(5,7):'Semana '+wk)+'</b> do seu cronograma · foco do mês: '+mo+'</p>'+h+'<p class="sm">Os tópicos de cada bloco são os próximos da sequência em Conteúdo. Ao marcar um tópico, a grade avança.</p></div>'}
+var _mG=materias;materias=function(){return _mG().replace(/<div class="card"><h2>🕐 Grade semanal<\/h2>[\s\S]*?<\/p><\/div>/,function(){return GRADE()})};
 function revOn(k){var o=[],t=K(new Date());S.r.forEach(function(r){[1,7,30,90].forEach(function(n){if((r.k||{})[n])return;var d=new Date(r.d+"T12:00");d.setDate(d.getDate()+n);var kk=K(d);if(kk==k||(k==t&&kk<t))o.push([r.t,n])})});return o}
 var TC=["#C63E4E","#475B35","#E19184","#620607","#8a9a4a","#6f8a55"];
 agenda=function(){var t=new Date(),b=new Date(t.getFullYear(),t.getMonth()+cm,1),n=new Date(b.getFullYear(),b.getMonth()+1,0).getDate(),h="",l="",i,tk=K(t);
@@ -641,8 +650,10 @@ R();
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="js/config.js"></script>
 <script src="js/sync.js"></script>
-<script src="js/cronograma.js?v=5"></script>
-<script src="js/cronograma2.js?v=5"></script>
-<script src="js/cronograma3.js?v=5"></script>
-<script src="js/v2.js?v=5"></script>
+<script src="js/cronograma.js"></script>
+<script src="js/cronograma2.js"></script>
+<script src="js/cronograma3.js"></script>
+<script src="js/v2.js"></script>
+<script src="js/alinhamento.js"></script>
+<script src="js/organizacao.js"></script>
 </body></html>
